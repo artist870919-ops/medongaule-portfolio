@@ -1,6 +1,6 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head>
+<meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>메덩골정원 — Redesign Concept (비상업 포트폴리오)</title>
-<meta name="robots" content="noindex,nofollow">
 <!-- ===== 로고 인트로 : 로딩 화면 → 꽃잎 창으로 첫 사진 열기 ===== -->
 <style>
 .ld{position:fixed;inset:0;z-index:9999;pointer-events:auto;cursor:default}
@@ -393,7 +393,7 @@ html.ld-on .slc{visibility:hidden}
 .slc .g0{text-shadow:1px 1px 2px rgba(0,0,0,.6)}                    /* intro_1000: Regular 20, 그림자 1 1 2 검정 60% */
 .slc .g1{font-weight:500;text-shadow:1px 1px 2px rgba(0,0,0,.65)}   /* intro_scroll00: Medium 20, 그림자 65% */
 .slc .g2{text-shadow:1px 1px 2px rgba(0,0,0,.4)}                    /* intro_scroll01: Regular 20, 그림자 40% */
-.slc .g3{font-weight:300;text-shadow:1px 1px 1px rgba(0,0,0,.35)}   /* intro_scroll02: Light 20, v138 그림자 1 1 1 검정 35% (사용자 피그마) */
+.slc .g3{font-weight:300;text-shadow:1px 1px 1px rgba(0,0,0,.67)}   /* intro_scroll02: Light 20, v151 그림자 1 1 1 검정 67% (사용자 피그마 Page 4 437:345, 12-08) */
 /* v138: 3·4번 문장 = 가로 액자 사진 왼쪽 끝(x408) + 70 = x478, 세로는 1·2번과 같은 y699 (피그마 698 → 1px 맞춤) */
 .slc .g4{--fs:18px;font-weight:300;line-height:1.32}                 /* intro_scroll03: Light 18 · 행간 132% (두 줄 47.5) */
 .slc .g4 .l:nth-child(2){font-weight:600;letter-spacing:0}          /* 둘째 줄 '메덩골정원' SemiBold, 자간 0 */
@@ -401,11 +401,12 @@ html.ld-on .slc{visibility:hidden}
 .slc .c{display:inline-block;white-space:pre;opacity:0;filter:blur(9px);transform:translateX(-6px)}
 .slc .g.go .c{opacity:1;filter:blur(0);transform:none;
   transition:opacity calc(var(--dur,2.2s)*.73) ease,filter var(--dur,2.2s) cubic-bezier(.3,.5,.2,1),transform var(--dur,2.2s) cubic-bezier(.3,.5,.2,1);transition-delay:calc(var(--d,0s) + var(--i)*var(--gap,40ms))}
-.slc .g1{--dur:1.7s;--gap:30ms}
-.slc .g2,.slc .g3{--dur:1.3s;--gap:22ms}
-.slc .g4{--dur:3s;--gap:60ms}
+.slc .g0{--dur:1s;--gap:12ms}                                          /* v152: 글자 나타나는 속도 ↑ (빨리 스크롤해도 문장이 먼저 완성) */
+.slc .g1{--dur:1s;--gap:16ms}
+.slc .g2,.slc .g3{--dur:.9s;--gap:12ms}
+.slc .g4{--dur:1.6s;--gap:40ms}
 .slc .g:not(.go) .c{transition:none}
-.slc .g4 .l:nth-child(2){--d:1.6s}   /* 메덩골정원은 한 박자 늦게 */
+.slc .g4 .l:nth-child(2){--d:.9s}   /* 메덩골정원은 한 박자 늦게 */
 @media (max-width:1439px){.slc{display:none}}   /* 태블릿 가로(피그마 tablet_L 01~05)·태블릿 세로·휴대폰에는 문장 없음 */
 @media (prefers-reduced-motion:reduce){.slc .c{transition:none!important;filter:none!important;transform:none!important;opacity:1}}
 </style>
@@ -684,12 +685,32 @@ html.ld-on .slc{visibility:hidden}
   const slc=document.getElementById('slc');
   slc.querySelectorAll('.l').forEach(l=>{ const t=l.textContent; l.textContent='';
     [...t].forEach((ch,i)=>{ const c=document.createElement('span'); c.className='c'; c.style.setProperty('--i',i); c.textContent=ch; l.appendChild(c); }); });
-  const slg=[...slc.querySelectorAll('.g')].map(el=>({el,li:+el.dataset.l,on:false,v:-1}));
+  const slg=[...slc.querySelectorAll('.g')].map(el=>({el,li:+el.dataset.l,on:false,v:-1,seen:0}));
+  /* v152 문장 멈춤: 문장이 다 보이는 지점(p)마다 '읽을 시간'(초)만큼 스크롤을 붙잡음.
+     이미 그만큼 본 문장은 다시 붙잡지 않음 → 천천히 내리는 사람·되돌아온 사람은 걸리지 않음 */
+  const STOP=[[.03,1.6],[.20,1.4],[.44,1.6],[.565,1.8],[.67,2.4],[.915,.6]];   /* v154 십자 완성 멈춤 1.2→.6초 (너무 길다) */   // [문장이 온전히 보이는 p, 붙잡는 시간] · v153 마지막 = 십자 완성(FUTURE/PAST까지)
+  let seenT=0, crossSeen=0;
+  /* v153 십자 구간(.68~.915)은 휠 한 번 이동량 절반 → 선이 그어지는 속도가 앞 장면과 비슷하게 */
+  window.__introRate=function(y){ if(mobile) return 1; const p=(y-intro.offsetTop)/(intro.offsetHeight-innerHeight); return (p>=.68&&p<.915)?.7:(p>=0&&p<.14)?.85:1; };   /* v156 맨 처음 벽돌 미로 장면(→거울 파빌리온으로 바뀔 때까지) .85 = 아주 조금 느리게 */   /* v155 .5→.7 (조금 더 빠르게) */
+  window.__introStop=function(from,to){
+    if(mobile||to<=from||document.documentElement.classList.contains('ld-on')) return to;
+    const span=intro.offsetHeight-innerHeight, noText=getComputedStyle(slc).display==='none';
+    for(let i=0;i<STOP.length;i++){
+      const y=intro.offsetTop+STOP[i][0]*span;
+      if(i<5&&noText) continue;                // 문장이 없는 화면(1439px 이하)은 십자 멈춤만
+      if((i<5?slg[i].seen:crossSeen)>=STOP[i][1]) continue;
+      if(from<y-2&&to>y) return y;            // 문장 지점을 넘어가려 하면 그 지점에서 멈춤
+      if(Math.abs(from-y)<=2) return from;    // 멈춘 동안의 휠 입력은 흡수
+    }
+    return to;
+  };
   function storyLines(){
+    const now=performance.now(), dt=seenT?Math.min((now-seenT)/1000,.1):0; seenT=now;
     const ld=document.documentElement.classList.contains('ld-on');
     const op=layers.map((l,i)=>i===0?1:(parseFloat(l.style.opacity)||0)), fo=frame.style.opacity===''?1:parseFloat(frame.style.opacity);
     slg.forEach(o=>{ let v=op[o.li]; for(let j=o.li+1;j<op.length;j++) v*=1-op[j]; v*=fo;
       const on=!ld&&v>.02; if(on!==o.on){o.on=on; o.el.classList.toggle('go',on);}
+      if(o.on&&v>.85) o.seen+=dt;   // 로딩 중엔 세지 않음
       if(Math.abs(v-o.v)>.003){o.v=v; o.el.style.opacity=v.toFixed(3);} });
   }
 
@@ -704,6 +725,7 @@ html.ld-on .slc{visibility:hidden}
     if(Math.abs(target-cur)<1e-4) cur=target;
     if(cur!==drawn){ render(cur); drawn=cur; }  // 멈춰 있을 땐 다시 그리지 않음
     if(!tab) storyLines();   // v129
+    if(cur>=.905&&cur<.93&&!document.documentElement.classList.contains('ld-on')) crossSeen+=dt;   // v153 완성된 십자를 본 시간
     requestAnimationFrame(tick);
   }
   measure(); readScroll(); cur=target; render(cur);
@@ -3925,7 +3947,9 @@ images and logos belong to their respective owners.</p>
   }
   function push(dy) {
     if (!running) { cur = window.scrollY; target = cur; vel = 0; }
+    if (dy > 0 && window.__introRate) dy *= window.__introRate(target);   // v153 십자 구간은 천천히
     target = clampY(target + dy);
+    if (dy > 0 && window.__introStop) target = window.__introStop(cur, target);   // v152: 인트로 문장마다 잠깐 멈춤
     if (!running) { running = true; lastT = 0; requestAnimationFrame(step); }
   }
   window.__smoothBy = push;   // v78: 스크롤 안내 배지를 누르면 같은 곡선으로 한 화면 내려감
@@ -4669,7 +4693,13 @@ html.rv-open{overflow:hidden}
   const MAX=10, MONTHS_AHEAD=2;
   let S, lastFocus=null;
   function fresh(){ const t=new Date(); t.setHours(0,0,0,0);
-    return {step:0, ticket:'all', date:null, time:null, adult:1, child:0, agree:false, code:'', view:new Date(t.getFullYear(),t.getMonth(),1), today:t}; }
+    const o={step:0, ticket:'all', date:null, time:null, adult:1, child:0, agree:false, code:'', view:new Date(t.getFullYear(),t.getMonth(),1), today:t};
+    /* v157 (12-08 사용자 요청, 모든 화면): 예약 가능한 맨 처음 날짜·맨 처음 시간을 미리 선택해 둠 */
+    const S0=S; S=o;
+    for(let i=0;i<60&&!o.date;i++){ const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i); if(!closedDay(d)) o.date=d; }
+    if(o.date){ o.view=new Date(o.date.getFullYear(),o.date.getMonth(),1); o.time=firstSlot(); }
+    S=S0; return o; }
+  function firstSlot(){ return [...AM,...PM].find(t=>!slotPast(t))||null; }
   S=fresh();   /* v148 (11-26 사용자 결정, 피그마 Page 4 Mobile 01): 통합권을 처음부터 선택해 둠. 최종 결제금액은 그대로 인원 단계 전까지 0원 */
 
   const tk=()=>TICKETS.find(t=>t.id===S.ticket);
@@ -4795,7 +4825,7 @@ html.rv-open{overflow:hidden}
     if(el=t.closest('[data-goto]')) return go(+el.dataset.goto);
     if(el=t.closest('[data-tk]')){ S.ticket=el.dataset.tk; return render(false); }
     if(el=t.closest('[data-mon]')){ S.view=new Date(S.view.getFullYear(),S.view.getMonth()+ +el.dataset.mon,1); return render(false); }
-    if(el=t.closest('[data-day]')){ S.date=new Date(S.view.getFullYear(),S.view.getMonth(),+el.dataset.day); if(S.time&&slotPast(S.time)) S.time=null; return render(false); }
+    if(el=t.closest('[data-day]')){ S.date=new Date(S.view.getFullYear(),S.view.getMonth(),+el.dataset.day); if(!S.time||slotPast(S.time)) S.time=firstSlot(); return render(false); }   // v157: 지난 시간이면 그날의 맨 처음 시간으로
     if(el=t.closest('[data-time]')){ S.time=el.dataset.time; return render(false); }
     if(el=t.closest('[data-cnt]')){ const k=el.dataset.cnt, d=+el.dataset.d; const nv=S[k]+d;
       if(nv<(k==='adult'?1:0)||S.adult+S.child+d>MAX) return; S[k]=nv; render(false);
